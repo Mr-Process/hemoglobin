@@ -1,0 +1,11 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+Package {
+    name: "blood_merkleexplorer"
+    version: "0.1.0"
+    entry: "blood_merkleexplorer.main"
+    deps: [
+        Dep { name: "merkle", source: .Blood, caps: [] }
+    ]
+}

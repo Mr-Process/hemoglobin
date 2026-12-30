@@ -1,0 +1,48 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_merkleexplorer
+
+/// Build a Merkle tree over the given leaves and print root + each leaf's proof hex.
+pub fn explore(leaves: [str]) -> Vec<str> fails { merkle.Error } {
+    let b = merkle.Builder.new(.Sha256)
+    for leaf in leaves { b.push_leaf(leaf) }
+    let tree = b.finish()
+    let out: Vec<str> = Vec.new()
+    out.push("root ${merkle.Digest.to_hex(tree.root())}")
+    out.push("size ${tree.len()}")
+    for i in 0..tree.len() {
+        let p = tree.proof(i)?
+        out.push("leaf ${i}: ${p.siblings.len()} siblings")
+    }
+    out
+}
+
+pub fn main() fails { std.sys.IoError, merkle.Error } {
+    provide { std.sys.Host } {
+        let leaves: Vec<str> = ["alpha", "beta", "gamma", "delta"]
+        for line in explore(leaves.view_of())? {
+            std.sys.Stdio.write_out("${line}\n")?
+        }
+    }
+}
+
+test "a four-leaf tree has a root and proofs for every leaf" {
+    let leaves: Vec<str> = ["alpha", "beta", "gamma", "delta"]
+    let lines = explore(leaves.view_of())?
+    assert lines.len() == 6
+    assert lines[0].starts_with("root ")
+    assert lines[1] == "size 4"
+}
+
+test "a proof verifies against the root" {
+    let b = merkle.Builder.new(.Sha256)
+    b.push_leaf("alpha")
+    b.push_leaf("beta")
+    b.push_leaf("gamma")
+    let tree = b.finish()
+    let head = tree.head()
+    let proof = tree.proof(1)?
+    proof.verify_at(head, 1, "beta")?
+    assert true
+}
